@@ -6,7 +6,16 @@
 import {logicalOperatorNames, logicalOperatorSymbols} from "../settings"
 
 //This file assumes settings.js has already been imported
- 
+
+// Map of logical operators to their required arity (number of arguments)
+const operatorArity : Map<string, number> = new Map([
+    ["not", 1],
+    ["and", 2],
+    ["or", 2],
+    ["if", 2],
+    ["iff", 2],
+]);
+
 /** A logical formula tree represented as an SExpression, see https://en.wikipedia.org/wiki/S-expression */
 export class SExpression{
     string : string;              //The string representation of the SExpression
@@ -55,6 +64,13 @@ export class SExpression{
                 this.value = tokens[1];
                 for(let child of childExpressions){
                     this.children.push(new SExpression(child))
+                }
+                // Validate that logical operators have the correct arity
+                if(operatorArity.has(this.value)){
+                    const expectedArity = operatorArity.get(this.value);
+                    if(this.children.length !== expectedArity){
+                        this.value = "ERROR";
+                    }
                 }
             }
         }else{

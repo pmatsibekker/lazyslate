@@ -47,15 +47,20 @@ export function setStateFromJSON(jsonString : string) : void{
         newProofNode.expression = new SExpression(node["expression"]);
         newProofNode.position = node["position"];
         proofNodes.push(newProofNode);
-        idToNode[newProofNode.id] = newProofNode;
+        idToNode.set(newProofNode.id, newProofNode);
     }
 
     //Construct our links
     const links : any = jsonObject["links"];
     for(const link of links){
-        proofLinks.push([idToNode[link[0]], idToNode[link[1]]]);
-        idToNode[link[0]].children.push(idToNode[link[1]]);
-        idToNode[link[1]].parents.push(idToNode[link[0]]);
+        const fromNode = idToNode.get(link[0]);
+        const toNode = idToNode.get(link[1]);
+        if(fromNode == null || toNode == null){
+            continue;
+        }
+        proofLinks.push([fromNode, toNode]);
+        fromNode.children.push(toNode);
+        toNode.parents.push(fromNode);
     }
 
     //Verify everything we have imported from the top down

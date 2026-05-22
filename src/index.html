@@ -10,7 +10,7 @@
         <!--The header menu-->
         <header id="header">
             <label for="proof-file-input">Upload Proof File</label>
-            <input onchange="onProofFileUpload()" id="proof-file-input" name="proof-file-input" type="file"/>
+            <input onchange="onProofFileUpload()" id="proof-file-input" name="proof-file-input" type="file" accept=".json,application/json"/>
             <button onclick="onDownloadButtonPress()">Download Proof</button>
             <button onclick="onGetLinkButtonPress()">Copy Link To Proof</button>
         </header>

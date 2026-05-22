@@ -11,11 +11,11 @@ import { drawState } from "../Canvas/proofCanvas";
  * Downloads A file to the users computer with the given filename and file contents.
  * Taken from https://stackoverflow.com/a/45831280/6342516.
  * @param filename the name of the file to download
- * @param fileContents the contents of the download file
+ * @param contents the contents of the download file
  */
-function download(filename : string, contents : string) : void {
+function download(filename : string, fileContents : string) : void {
     let element : HTMLAnchorElement = document.createElement('a');
-    element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(contents));
+    element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(fileContents));
     element.setAttribute('download', filename);
     element.style.display = 'none';
     document.body.appendChild(element);
@@ -48,9 +48,28 @@ export function onGetLinkButtonPress() : void{
  * Uses a provided lazyslate proof file to build a proof graph
  */
 export function onProofFileUpload() : void{
-    let file : File = (<HTMLInputElement>document.getElementById('proof-file-input')).files[0];
+    const fileInput = <HTMLInputElement>document.getElementById('proof-file-input');
+    const file : File = fileInput.files[0];
+    if(file == null){
+        return;
+    }
     let reader : FileReader = new FileReader();
-    reader.addEventListener("load", ()=>{setStateFromJSON(reader.result.toString()); drawState();}, false);
+    reader.addEventListener("load", ()=>{
+        try{
+            setStateFromJSON(reader.result.toString());
+            drawState();
+        }catch(error){
+            console.error("Failed to load proof file:", error);
+            alert("Could not load proof file. Make sure it is a valid Lazyslate JSON export.");
+        }finally{
+            fileInput.value = "";
+        }
+    }, false);
+    reader.addEventListener("error", ()=>{
+        console.error("Failed to read proof file.");
+        alert("Could not read the selected proof file.");
+        fileInput.value = "";
+    }, false);
     reader.readAsText(file);
 }
 
